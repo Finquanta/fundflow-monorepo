@@ -17,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={cn(" ", inter.className)}>{children}</body>
-    </html>
+    <>
+      <div className={cn(" ", inter.className)}>{children}</div>
+    </>
   );
 }
