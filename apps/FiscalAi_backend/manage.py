@@ -1,0 +1,27 @@
+#!/usr/bin/env python
+import os
+import sys
+import environ
+
+def main():
+    # Initialize environment
+    env = environ.Env()
+    env_file = os.path.join(os.path.dirname(__file__), '.env')
+    if os.path.isfile(env_file):
+        env.read_env(env_file)
+
+    # Default to local settings if not specified
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', env('DJANGO_SETTINGS_MODULE', default='fiscalai.settings.local'))
+
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
+
+if __name__ == '__main__':
+    main()
