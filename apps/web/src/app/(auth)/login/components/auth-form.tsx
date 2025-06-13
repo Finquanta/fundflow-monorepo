@@ -42,18 +42,26 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (!emailValid || !password) return;
-    
     setIsLoading(true);
-    
     try {
-      // Mock API call - replace with actual implementation
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Redirect to dashboard on successful login
+      const res = await fetch("/api/v1/auth/token/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        // Optionally show error message from backend
+        alert(data?.detail || "Login failed");
+        return;
+      }
+      // Store tokens (access/refresh) in localStorage or cookie as needed
+      localStorage.setItem('accessToken', data.access);
+      localStorage.setItem('refreshToken', data.refresh);
       window.location.href = '/dashboard';
     } catch (error) {
+      alert("Network error. Please try again.");
       console.error('Error signing in:', error);
     } finally {
       setIsLoading(false);

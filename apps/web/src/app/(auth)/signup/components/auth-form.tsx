@@ -48,18 +48,26 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   // Handle email submission
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (!emailValid) return;
-    
     setIsLoading(true);
-    
+    setEmailError(false);
     try {
-      // Mock API call - replace with actual implementation
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Move to verification step
+      const res = await fetch("/api/v1/core/request-email-verification/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEmailError(true);
+        setEmailValid(false);
+        // Optionally show error message from backend
+        return;
+      }
       setStep('verification');
     } catch (error) {
+      setEmailError(true);
+      setEmailValid(false);
       console.error('Error sending verification code:', error);
     } finally {
       setIsLoading(false);
@@ -96,24 +104,34 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   // Handle verification code submission
   const handleVerificationSubmit = async () => {
     const code = verificationCode.join('');
-    
     if (code.length !== 4) return;
-    
     setIsLoading(true);
-    
+    setCodeError(false);
     try {
-      // Mock API call - replace with actual implementation
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Simulate code validation (7022 is the correct code)
-      if (code === '7022') {
-        // Mock successful verification - redirect or continue to next step
-        window.location.href = '/dashboard';
-      } else {
+      // You may want to collect username/password/other fields here
+      // For demo, use email as username and a default password
+      const res = await fetch("/api/v1/core/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: email,
+          email,
+          password: "changeme123", // TODO: collect from user
+          password2: "changeme123", // TODO: collect from user
+          verification_code: code
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
         setCodeError(true);
-        setCodeErrorMessage('The code you entered is incorrect.');
+        setCodeErrorMessage(data?.verification_code || data?.message || "Registration failed");
+        return;
       }
+      // Registration successful, redirect or show success
+      window.location.href = '/dashboard';
     } catch (error) {
+      setCodeError(true);
+      setCodeErrorMessage("Network error. Please try again.");
       console.error('Error verifying code:', error);
     } finally {
       setIsLoading(false);
