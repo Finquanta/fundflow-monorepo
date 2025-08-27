@@ -4,6 +4,7 @@ import "./globals.css";
 import { NavBarComponent } from "@/components/navbar";
 import { cn } from "@/lib/utils";
 import Footer from "@/components/layout/Footer";
+import { AppProvider } from "@/hooks/context/SimpleAppProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -22,7 +23,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={cn("overflow-x-hidden ", inter.className)}>
-        {children}
+        <AppProvider 
+          enableDevMode={process.env.NODE_ENV === 'development'}
+        >
+          {children}
+        </AppProvider>
       </body>
     </html>
   );

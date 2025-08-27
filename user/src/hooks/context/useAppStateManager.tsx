@@ -18,104 +18,66 @@ import {
  * the need for components to know about the internal state structure.
  */
 export function useAppStateManager() {
-  // Auth state
-  const auth = useAppState(selectors.auth);
-  const { isAuthenticated, user, accessToken, refreshToken, loginAttempts, isLoading: authLoading } = auth;
+  // Get all state and actions directly from Zustand
+  const state = useAppState();
+  
+  // Extract primitive values to avoid object reference issues
+  const isAuthenticated = state.isAuthenticated;
+  const user = state.user;
+  const accessToken = state.accessToken;
+  const refreshToken = state.refreshToken;
+  const loginAttempts = state.loginAttempts;
+  const authLoading = state.isLoading;
+  
+  const currentRoute = state.currentRoute;
+  const previousRoute = state.previousRoute;
+  const breadcrumbs = state.breadcrumbs;
+  const sidebarOpen = state.sidebarOpen;
+  const mobileMenuOpen = state.mobileMenuOpen;
+  
+  const theme = state.theme;
+  const loadingCount = state.loadingCount;
+  const lastToast = state.lastToast;
+  const modals = state.modals;
+  const errors = state.errors;
+  
+  const adminPanelOpen = state.adminPanelOpen;
+  const userManagement = state.userManagement;
+  const systemMetrics = state.systemMetrics;
+  const auditLogs = state.auditLogs;
+  
+  const dashboardData = state.dashboardData;
+  const bookkeeping = state.bookkeeping;
+  const payroll = state.payroll;
+  
+  const devMode = state.devMode;
+  const debugInfo = state.debugInfo;
+  const apiLogs = state.apiLogs;
 
-  // Navigation state
-  const navigation = useAppState(selectors.navigation);
-  const { currentRoute, previousRoute, breadcrumbs, sidebarOpen, mobileMenuOpen } = navigation;
-
-  // UI state
-  const ui = useAppState(selectors.ui);
-  const { theme, loadingCount, lastToast, modals, errors } = ui;
-
-  // Admin state
-  const admin = useAppState(selectors.admin);
-  const { adminPanelOpen, userManagement, systemMetrics, auditLogs } = admin;
-
-  // Financial state
-  const financial = useAppState(selectors.financial);
-  const { dashboardData, bookkeeping, payroll } = financial;
-
-  // Dev state
-  const dev = useAppState(selectors.dev);
-  const { devMode, debugInfo, apiLogs } = dev;
-
-  // Basic Actions
-  const login = useAppState((s) => s.login);
-  const logout = useAppState((s) => s.logout);
-  const setAccessToken = useAppState((s) => s.setAccessToken);
-  const setUser = useAppState((s) => s.setUser);
-  const updateUserProfile = useAppState((s) => s.updateUserProfile);
-  const incrementLoginAttempts = useAppState((s) => s.incrementLoginAttempts);
-  const resetLoginAttempts = useAppState((s) => s.resetLoginAttempts);
-  const setAuthLoading = useAppState((s) => s.setAuthLoading);
-
-  const setCurrentRoute = useAppState((s) => s.setCurrentRoute);
-  const setPreviousRoute = useAppState((s) => s.setPreviousRoute);
-  const updateBreadcrumbs = useAppState((s) => s.updateBreadcrumbs);
-  const toggleSidebar = useAppState((s) => s.toggleSidebar);
-  const toggleMobileMenu = useAppState((s) => s.toggleMobileMenu);
-
-  const setTheme = useAppState((s) => s.setTheme);
-  const beginLoading = useAppState((s) => s.beginLoading);
-  const endLoading = useAppState((s) => s.endLoading);
-  const toast = useAppState((s) => s.toast);
-  const clearToast = useAppState((s) => s.clearToast);
-  const openConfirmDialog = useAppState((s) => s.openConfirmDialog);
-  const closeConfirmDialog = useAppState((s) => s.closeConfirmDialog);
-  const toggleModal = useAppState((s) => s.toggleModal);
-  const addError = useAppState((s) => s.addError);
-  const clearErrors = useAppState((s) => s.clearErrors);
-  const removeError = useAppState((s) => s.removeError);
-
-  const toggleAdminPanel = useAppState((s) => s.toggleAdminPanel);
-  const setUserFilter = useAppState((s) => s.setUserFilter);
-  const setUserSearch = useAppState((s) => s.setUserSearch);
-  const selectUsers = useAppState((s) => s.selectUsers);
-  const updateSystemMetrics = useAppState((s) => s.updateSystemMetrics);
-  const addAuditLog = useAppState((s) => s.addAuditLog);
-
-  const updateDashboardData = useAppState((s) => s.updateDashboardData);
-  const addTransaction = useAppState((s) => s.addTransaction);
-  const updateTransaction = useAppState((s) => s.updateTransaction);
-  const deleteTransaction = useAppState((s) => s.deleteTransaction);
-  const addEmployee = useAppState((s) => s.addEmployee);
-  const updateEmployee = useAppState((s) => s.updateEmployee);
-  const addPayrollRun = useAppState((s) => s.addPayrollRun);
-
-  const setDevMode = useAppState((s) => s.setDevMode);
-  const setDebugInfo = useAppState((s) => s.setDebugInfo);
-  const setApiLogs = useAppState((s) => s.setApiLogs);
-  const devQuickLogin = useAppState((s) => s.devQuickLogin);
-  const devQuickAdminLogin = useAppState((s) => s.devQuickAdminLogin);
-  const devQuickLogout = useAppState((s) => s.devQuickLogout);
-
-  // Composed helpers and utilities
+  // Composed helpers and utilities with stable dependencies
   const withGlobalLoading = useCallback(
     async (work: () => Promise<any>, onError?: (e: unknown) => void): Promise<any> => {
-      beginLoading();
+      state.beginLoading();
       try {
         const res = await work();
         return res;
       } catch (e) {
         onError?.(e);
-        toast("error", (e as Error)?.message ?? "An error occurred");
-        addError((e as Error)?.message ?? "Unknown error", currentRoute);
+        state.toast("error", (e as Error)?.message ?? "An error occurred");
+        state.addError((e as Error)?.message ?? "Unknown error", currentRoute);
         return undefined;
       } finally {
-        endLoading();
+        state.endLoading();
       }
     },
-    [beginLoading, endLoading, toast, addError, currentRoute]
+    [state.beginLoading, state.endLoading, state.toast, state.addError, currentRoute]
   );
 
   const navigateWithBreadcrumbs = useCallback(
-    (route: RouteName, breadcrumbs?: string[]) => {
-      setCurrentRoute(route);
-      if (breadcrumbs) {
-        updateBreadcrumbs(breadcrumbs);
+    (route: RouteName, breadcrumbsParam?: string[]) => {
+      state.setCurrentRoute(route);
+      if (breadcrumbsParam) {
+        state.updateBreadcrumbs(breadcrumbsParam);
       }
       
       // Auto-generate breadcrumbs based on route
@@ -132,11 +94,11 @@ export function useAppStateManager() {
         "admin-panel": ["Admin", "Panel"],
       };
       
-      if (!breadcrumbs && routeBreadcrumbs[route]) {
-        updateBreadcrumbs(routeBreadcrumbs[route]);
+      if (!breadcrumbsParam && routeBreadcrumbs[route]) {
+        state.updateBreadcrumbs(routeBreadcrumbs[route]);
       }
     },
-    [setCurrentRoute, updateBreadcrumbs]
+    [state.setCurrentRoute, state.updateBreadcrumbs]
   );
 
   const hasPermission = useCallback(
@@ -158,13 +120,13 @@ export function useAppStateManager() {
   const requireAuth = useCallback(
     (message = "Authentication required"): boolean => {
       if (!isAuthenticated) {
-        toast("error", message);
+        state.toast("error", message);
         navigateWithBreadcrumbs("login");
         return false;
       }
       return true;
     },
-    [isAuthenticated, toast, navigateWithBreadcrumbs]
+    [isAuthenticated, state.toast, navigateWithBreadcrumbs]
   );
 
   const requireRole = useCallback(
@@ -172,32 +134,32 @@ export function useAppStateManager() {
       if (!requireAuth()) return false;
       
       if (!hasPermission(role)) {
-        toast("error", message ?? `${role} access required`);
+        state.toast("error", message ?? `${role} access required`);
         return false;
       }
       return true;
     },
-    [requireAuth, hasPermission, toast]
+    [requireAuth, hasPermission, state.toast]
   );
 
   const switchTheme = useCallback(
     (next?: ThemeMode) => {
       if (next) {
-        setTheme(next);
+        state.setTheme(next);
         return;
       }
-      setTheme(theme === "dark" ? "light" : "dark");
+      state.setTheme(theme === "dark" ? "light" : "dark");
     },
-    [setTheme, theme]
+    [state.setTheme, theme]
   );
 
   const handleAuthSuccess = useCallback(
     async (authData: { token: string; user: UserProfile; refreshToken?: string }) => {
       try {
-        login(authData);
+        state.login(authData);
         
         // Add audit log for login
-        addAuditLog({
+        state.addAuditLog({
           userId: authData.user.id,
           action: "user_login",
           timestamp: new Date(),
@@ -214,20 +176,20 @@ export function useAppStateManager() {
           navigateWithBreadcrumbs("dashboard");
         }
 
-        toast("success", `Welcome back, ${authData.user.name}!`);
+        state.toast("success", `Welcome back, ${authData.user.name}!`);
       } catch (error) {
-        toast("error", "Login failed. Please try again.");
+        state.toast("error", "Login failed. Please try again.");
         throw error;
       }
     },
-    [login, addAuditLog, navigateWithBreadcrumbs, toast]
+    [state.login, state.addAuditLog, navigateWithBreadcrumbs, state.toast]
   );
 
   const handleLogout = useCallback(
     async () => {
       try {
         if (user) {
-          addAuditLog({
+          state.addAuditLog({
             userId: user.id,
             action: "user_logout",
             timestamp: new Date(),
@@ -235,185 +197,191 @@ export function useAppStateManager() {
           });
         }
 
-        logout();
+        state.logout();
         navigateWithBreadcrumbs("home");
-        toast("info", "You have been logged out");
+        state.toast("info", "You have been logged out");
       } catch (error) {
-        toast("error", "Error during logout");
+        state.toast("error", "Error during logout");
       }
     },
-    [user, addAuditLog, logout, navigateWithBreadcrumbs, toast]
+    [user, state.addAuditLog, state.logout, navigateWithBreadcrumbs, state.toast]
   );
 
-  const manager = useMemo(
-    () => ({
-      // State
-      auth,
-      navigation,
-      ui,
-      admin,
-      financial,
-      dev,
-
-      // Computed state
-      isLoading: loadingCount > 0 || authLoading,
-      isAdmin: user?.role === "admin",
-      isDeveloper: user?.role === "developer",
-      canAccessAdmin: hasPermission("admin"),
-
-      // Basic actions
-      login,
-      logout: handleLogout,
-      setAccessToken,
-      setUser,
-      updateUserProfile,
-      incrementLoginAttempts,
-      resetLoginAttempts,
-      setAuthLoading,
-
-      setCurrentRoute,
-      setPreviousRoute,
-      updateBreadcrumbs,
-      toggleSidebar,
-      toggleMobileMenu,
-
-      setTheme,
-      beginLoading,
-      endLoading,
-      toast,
-      clearToast,
-      openConfirmDialog,
-      closeConfirmDialog,
-      toggleModal,
-      addError,
-      clearErrors,
-      removeError,
-
-      toggleAdminPanel,
-      setUserFilter,
-      setUserSearch,
-      selectUsers,
-      updateSystemMetrics,
-      addAuditLog,
-
-      updateDashboardData,
-      addTransaction,
-      updateTransaction,
-      deleteTransaction,
-      addEmployee,
-      updateEmployee,
-      addPayrollRun,
-
-      setDevMode,
-      setDebugInfo,
-      setApiLogs,
-      devQuickLogin,
-      devQuickAdminLogin,
-      devQuickLogout,
-
-      // Composed actions
-      withGlobalLoading,
-      navigateWithBreadcrumbs,
-      hasPermission,
-      requireAuth,
-      requireRole,
-      switchTheme,
-      handleAuthSuccess,
-
-      // Convenience methods
-      updateUserName: (name: string) => {
-        if (!user) return;
-        updateUserProfile({ name });
-        toast("success", "Name updated successfully");
-      },
-
-      updateUserEmail: (email: string) => {
-        if (!user) return;
-        updateUserProfile({ email });
-        toast("success", "Email updated successfully");
-      },
-
-      toggleUserPreference: (key: keyof NonNullable<UserProfile["preferences"]>) => {
-        if (!user?.preferences) return;
-        updateUserProfile({
-          preferences: {
-            ...user.preferences,
-            [key]: !user.preferences[key],
-          },
-        });
-      },
-
-      // Admin utilities
-      bulkUserAction: (action: string, userIds: string[]) => {
-        if (!requireRole("admin")) return;
-        
-        addAuditLog({
-          userId: user!.id,
-          action: `bulk_${action}`,
-          timestamp: new Date(),
-          details: { 
-            targetUserIds: userIds,
-            action,
-          },
-        });
-        
-        toast("success", `${action} applied to ${userIds.length} users`);
-      },
-
-      // Financial utilities
-      calculateTotalBalance: () => {
-        const income = bookkeeping.transactions
-          .filter(t => t.type === "income")
-          .reduce((sum, t) => sum + t.amount, 0);
-        
-        const expenses = bookkeeping.transactions
-          .filter(t => t.type === "expense")
-          .reduce((sum, t) => sum + t.amount, 0);
-        
-        return income - expenses;
-      },
-
-      getMonthlyExpenses: (month?: number, year?: number) => {
-        const now = new Date();
-        const targetMonth = month ?? now.getMonth();
-        const targetYear = year ?? now.getFullYear();
-        
-        return bookkeeping.transactions
-          .filter(t => {
-            const date = new Date(t.date);
-            return t.type === "expense" && 
-                   date.getMonth() === targetMonth && 
-                   date.getFullYear() === targetYear;
-          })
-          .reduce((sum, t) => sum + t.amount, 0);
-      },
-    }),
-    [
-      // Dependencies for memoization
-      auth, navigation, ui, admin, financial, dev,
-      loadingCount, authLoading, user,
-      // Actions
-      login, handleLogout, setAccessToken, setUser, updateUserProfile,
-      incrementLoginAttempts, resetLoginAttempts, setAuthLoading,
-      setCurrentRoute, setPreviousRoute, updateBreadcrumbs, toggleSidebar, toggleMobileMenu,
-      setTheme, beginLoading, endLoading, toast, clearToast,
-      openConfirmDialog, closeConfirmDialog, toggleModal,
-      addError, clearErrors, removeError,
-      toggleAdminPanel, setUserFilter, setUserSearch, selectUsers,
-      updateSystemMetrics, addAuditLog,
-      updateDashboardData, addTransaction, updateTransaction, deleteTransaction,
-      addEmployee, updateEmployee, addPayrollRun,
-      setDevMode, setDebugInfo, setApiLogs,
-      devQuickLogin, devQuickAdminLogin, devQuickLogout,
-      // Composed actions
-      withGlobalLoading, navigateWithBreadcrumbs, hasPermission,
-      requireAuth, requireRole, switchTheme, handleAuthSuccess,
-      // Data
+  // Return manager object directly without complex memoization
+  return {
+    // State - return primitive values and simple objects
+    auth: {
+      isAuthenticated,
+      user,
+      accessToken,
+      refreshToken,
+      loginAttempts,
+      isLoading: authLoading,
+    },
+    navigation: {
+      currentRoute,
+      previousRoute,
+      breadcrumbs,
+      sidebarOpen,
+      mobileMenuOpen,
+    },
+    ui: {
+      theme,
+      loadingCount,
+      lastToast,
+      modals,
+      errors,
+    },
+    admin: {
+      adminPanelOpen,
+      userManagement,
+      systemMetrics,
+      auditLogs,
+    },
+    financial: {
+      dashboardData,
       bookkeeping,
-    ]
-  );
+      payroll,
+    },
+    dev: {
+      devMode,
+      debugInfo,
+      apiLogs,
+    },
 
-  return manager;
+    // Computed state
+    isLoading: loadingCount > 0 || authLoading,
+    isAdmin: user?.role === "admin",
+    isDeveloper: user?.role === "developer",
+    canAccessAdmin: user?.role === "admin" || user?.role === "developer",
+
+    // Direct action access
+    login: state.login,
+    logout: handleLogout,
+    setAccessToken: state.setAccessToken,
+    setUser: state.setUser,
+    updateUserProfile: state.updateUserProfile,
+    incrementLoginAttempts: state.incrementLoginAttempts,
+    resetLoginAttempts: state.resetLoginAttempts,
+    setAuthLoading: state.setAuthLoading,
+
+    setCurrentRoute: state.setCurrentRoute,
+    setPreviousRoute: state.setPreviousRoute,
+    updateBreadcrumbs: state.updateBreadcrumbs,
+    toggleSidebar: state.toggleSidebar,
+    toggleMobileMenu: state.toggleMobileMenu,
+
+    setTheme: state.setTheme,
+    beginLoading: state.beginLoading,
+    endLoading: state.endLoading,
+    toast: state.toast,
+    clearToast: state.clearToast,
+    openConfirmDialog: state.openConfirmDialog,
+    closeConfirmDialog: state.closeConfirmDialog,
+    toggleModal: state.toggleModal,
+    addError: state.addError,
+    clearErrors: state.clearErrors,
+    removeError: state.removeError,
+
+    toggleAdminPanel: state.toggleAdminPanel,
+    setUserFilter: state.setUserFilter,
+    setUserSearch: state.setUserSearch,
+    selectUsers: state.selectUsers,
+    updateSystemMetrics: state.updateSystemMetrics,
+    addAuditLog: state.addAuditLog,
+
+    updateDashboardData: state.updateDashboardData,
+    addTransaction: state.addTransaction,
+    updateTransaction: state.updateTransaction,
+    deleteTransaction: state.deleteTransaction,
+    addEmployee: state.addEmployee,
+    updateEmployee: state.updateEmployee,
+    addPayrollRun: state.addPayrollRun,
+
+    setDevMode: state.setDevMode,
+    setDebugInfo: state.setDebugInfo,
+    setApiLogs: state.setApiLogs,
+    devQuickLogin: state.devQuickLogin,
+    devQuickAdminLogin: state.devQuickAdminLogin,
+    devQuickLogout: state.devQuickLogout,
+
+    // Composed actions
+    withGlobalLoading,
+    navigateWithBreadcrumbs,
+    hasPermission,
+    requireAuth,
+    requireRole,
+    switchTheme,
+    handleAuthSuccess,
+
+    // Convenience methods
+    updateUserName: (name: string) => {
+      if (!user) return;
+      state.updateUserProfile({ name });
+      state.toast("success", "Name updated successfully");
+    },
+
+    updateUserEmail: (email: string) => {
+      if (!user) return;
+      state.updateUserProfile({ email });
+      state.toast("success", "Email updated successfully");
+    },
+
+    toggleUserPreference: (key: keyof NonNullable<UserProfile["preferences"]>) => {
+      if (!user?.preferences) return;
+      state.updateUserProfile({
+        preferences: {
+          ...user.preferences,
+          [key]: !user.preferences[key],
+        },
+      });
+    },
+
+    // Admin utilities
+    bulkUserAction: (action: string, userIds: string[]) => {
+      if (!requireRole("admin")) return;
+      
+      state.addAuditLog({
+        userId: user!.id,
+        action: `bulk_${action}`,
+        timestamp: new Date(),
+        details: { 
+          targetUserIds: userIds,
+          action,
+        },
+      });
+      
+      state.toast("success", `${action} applied to ${userIds.length} users`);
+    },
+
+    // Financial utilities
+    calculateTotalBalance: () => {
+      const income = bookkeeping.transactions
+        .filter(t => t.type === "income")
+        .reduce((sum, t) => sum + t.amount, 0);
+      
+      const expenses = bookkeeping.transactions
+        .filter(t => t.type === "expense")
+        .reduce((sum, t) => sum + t.amount, 0);
+      
+      return income - expenses;
+    },
+
+    getMonthlyExpenses: (month?: number, year?: number) => {
+      const now = new Date();
+      const targetMonth = month ?? now.getMonth();
+      const targetYear = year ?? now.getFullYear();
+      
+      return bookkeeping.transactions
+        .filter(t => {
+          const date = new Date(t.date);
+          return t.type === "expense" && 
+                 date.getMonth() === targetMonth && 
+                 date.getFullYear() === targetYear;
+        })
+        .reduce((sum, t) => sum + t.amount, 0);
+    },
+  };
 }
 
 // Re-export types and selectors for convenience

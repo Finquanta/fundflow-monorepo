@@ -449,7 +449,7 @@ export const useAppState = create<AppState & AppActions>()(
       setDevMode: (on) => set(() => ({ devMode: on })),
       setDebugInfo: (on) => set(() => ({ debugInfo: on })),
       setApiLogs: (on) => set(() => ({ apiLogs: on })),
-      devQuickLogin: () => {
+      devQuickLogin: () => set((state) => {
         const devUser: UserProfile = {
           id: "dev-user-123",
           name: "Developer User",
@@ -463,10 +463,43 @@ export const useAppState = create<AppState & AppActions>()(
             darkMode: true,
           },
         };
-        get().login({ token: "dev-token", refreshToken: "dev-refresh", user: devUser });
-        get().toast("success", "Logged in as Developer User");
-      },
-      devQuickAdminLogin: () => {
+        
+        console.log('🔵 devQuickLogin executing...');
+        
+        // Update state directly without calling other actions
+        const newState = {
+          ...state,
+          isAuthenticated: true,
+          accessToken: "dev-token",
+          refreshToken: "dev-refresh",
+          user: {
+            ...devUser,
+            lastLoginAt: new Date(),
+          },
+          loginAttempts: 0,
+          isLoading: false,
+          // Navigate to dashboard after login
+          currentRoute: "dashboard",
+          previousRoute: state.currentRoute,
+          breadcrumbs: ["Dashboard"],
+          lastToast: {
+            id: Math.random().toString(36).substr(2, 9),
+            type: "success" as const,
+            message: "Logged in as Developer User",
+            ts: Date.now(),
+            duration: 3000,
+          },
+        };
+        
+        console.log('🔵 devQuickLogin new state:', {
+          isAuthenticated: newState.isAuthenticated,
+          user: newState.user?.name,
+          accessToken: newState.accessToken
+        });
+        
+        return newState;
+      }),
+      devQuickAdminLogin: () => set((state) => {
         const adminUser: UserProfile = {
           id: "dev-admin-123",
           name: "Developer Admin",
@@ -480,13 +513,61 @@ export const useAppState = create<AppState & AppActions>()(
             darkMode: false,
           },
         };
-        get().login({ token: "admin-token", refreshToken: "admin-refresh", user: adminUser });
-        get().toast("success", "Logged in as Developer Admin");
-      },
-      devQuickLogout: () => {
-        get().logout();
-        get().toast("info", "Developer logged out");
-      },
+        
+        console.log('🟣 devQuickAdminLogin executing...');
+        
+        // Update state directly without calling other actions
+        const newState = {
+          ...state,
+          isAuthenticated: true,
+          accessToken: "admin-token",
+          refreshToken: "admin-refresh",
+          user: {
+            ...adminUser,
+            lastLoginAt: new Date(),
+          },
+          loginAttempts: 0,
+          isLoading: false,
+          // Navigate to dashboard after login (admin gets special breadcrumbs)
+          currentRoute: "dashboard",
+          previousRoute: state.currentRoute,
+          breadcrumbs: ["Admin", "Dashboard"],
+          lastToast: {
+            id: Math.random().toString(36).substr(2, 9),
+            type: "success" as const,
+            message: "Logged in as Developer Admin",
+            ts: Date.now(),
+            duration: 3000,
+          },
+        };
+        
+        console.log('🟣 devQuickAdminLogin new state:', {
+          isAuthenticated: newState.isAuthenticated,
+          user: newState.user?.name,
+          accessToken: newState.accessToken
+        });
+        
+        return newState;
+      }),
+      devQuickLogout: () => set((state) => {
+        console.log('🛾 devQuickLogout executing...');
+        
+        const currentTheme = state.theme;
+        const currentDevMode = state.devMode;
+        return {
+          ...initialState,
+          theme: currentTheme,
+          devMode: currentDevMode,
+          currentRoute: "home",
+          lastToast: {
+            id: Math.random().toString(36).substr(2, 9),
+            type: "info" as const,
+            message: "Developer logged out",
+            ts: Date.now(),
+            duration: 3000,
+          },
+        };
+      }),
     }),
     {
       name: "fiscal-ai-app-state",

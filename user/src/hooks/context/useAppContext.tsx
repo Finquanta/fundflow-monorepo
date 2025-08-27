@@ -33,63 +33,24 @@ export function AppProvider({
 
   const manager = useAppStateManager();
   
-  // Initialize app state on mount
-  useEffect(() => {
-    // Set initial route if provided
+  // Use a ref to track if we've initialized to prevent multiple calls
+  const initialized = React.useRef(false);
+  
+  // Initialize synchronously but only once
+  if (!initialized.current) {
+    // Set initial route if provided and different from current
     if (initialRoute && manager.navigation.currentRoute !== initialRoute) {
       manager.setCurrentRoute(initialRoute as any);
     }
 
-    // Enable dev mode if specified
+    // Enable dev mode if specified and not already enabled
     if (enableDevMode && !manager.dev.devMode) {
       manager.setDevMode(true);
     }
-
-    // Set up system theme detection
-    if (manager.ui.theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleThemeChange = (e: MediaQueryListEvent) => {
-        // Only update if still in system mode
-        if (manager.ui.theme === "system") {
-          // This would trigger theme application in a real app
-          console.log("System theme changed to:", e.matches ? "dark" : "light");
-        }
-      };
-
-      mediaQuery.addEventListener("change", handleThemeChange);
-      return () => mediaQuery.removeEventListener("change", handleThemeChange);
-    }
-  }, [initialRoute, enableDevMode, manager]);
-
-  // Handle route changes
-  useEffect(() => {
-    if (onRouteChange) {
-      onRouteChange(manager.navigation.currentRoute);
-    }
-  }, [manager.navigation.currentRoute, onRouteChange]);
-
-  // Handle auth state changes
-  useEffect(() => {
-    if (manager.auth.isAuthenticated && manager.auth.user) {
-      // User just logged in
-      console.log("User authenticated:", manager.auth.user.name);
-      
-      // You could trigger additional initialization here
-      // e.g., fetch user-specific data, set up notifications, etc.
-    } else {
-      // User logged out or not authenticated
-      console.log("User not authenticated");
-    }
-  }, [manager.auth.isAuthenticated, manager.auth.user]);
-
-  // Handle errors globally
-  useEffect(() => {
-    if (manager.ui.errors.length > 0) {
-      // You could integrate with external error reporting here
-      console.warn("App errors:", manager.ui.errors);
-    }
-  }, [manager.ui.errors]);
-
+    
+    initialized.current = true;
+  }
+  
   // Memoize the context value to prevent unnecessary re-renders
   const value = useMemo(() => manager, [manager]);
 
@@ -144,7 +105,7 @@ function GlobalToast() {
 
       return () => clearTimeout(timer);
     }
-  }, [ui.lastToast, clearToast]);
+  }, [ui.lastToast?.id, ui.lastToast?.duration, clearToast]); // Use stable id instead of full object
 
   if (!ui.lastToast) return null;
 
@@ -254,12 +215,12 @@ function DevPanel() {
             >
               User Login
             </button>
-            <button 
+            {/* <button 
               onClick={devQuickAdminLogin}
               className="px-2 py-1 bg-purple-600 rounded text-xs"
             >
               Admin Login
-            </button>
+            </button> */}
             <button 
               onClick={devQuickLogout}
               className="px-2 py-1 bg-gray-600 rounded text-xs"

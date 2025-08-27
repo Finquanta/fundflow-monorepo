@@ -37,16 +37,6 @@ export default function GoalsSection() {
         </div>
       </div>
       
-      {/* Highlight tooltip for Car goal */}
-      <div className="relative mb-6">
-        <div className="absolute left-1/2 transform -translate-x-1/2 z-10">
-          <div className="bg-[#150578] text-white text-[15px] font-bold px-4 py-2 rounded-lg relative">
-            $97OO
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-[#150578]"></div>
-          </div>
-        </div>
-      </div>
-      
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="grid grid-cols-2 gap-x-8 gap-y-6">
           {goals.map((goal, index) => {

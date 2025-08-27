@@ -2,14 +2,20 @@
 
 import * as React from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2Icon, MailIcon, LockIcon, CheckIcon } from "lucide-react";
+import { useAuth, useUI } from "@/hooks/context/SimpleAppProvider";
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
+  const router = useRouter();
+  const auth = useAuth();
+  const ui = useUI();
+  
   // Form states
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('');
@@ -43,28 +49,109 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailValid || !password) return;
+    
     setIsLoading(true);
+    ui.beginLoading();
+    auth.setAuthLoading(true);
+    
     try {
-      const res = await fetch("/api/v1/auth/token/", {
+      // First try API login
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: email, password }),
+        body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        // Optionally show error message from backend
-        alert(data?.detail || "Login failed");
-        return;
+      
+      if (res.ok) {
+        const data = await res.json();
+        
+        // Update auth context with real user data
+        auth.login({
+          token: data.access,
+          refreshToken: data.refresh,
+          user: {
+            id: data.user.id,
+            name: data.user.name || data.user.username,
+            email: data.user.email,
+            role: data.user.role || 'user',
+            avatarUrl: data.user.avatar_url,
+            createdAt: new Date(data.user.created_at),
+            lastLoginAt: new Date(),
+            preferences: {
+              notifications: data.user.preferences?.notifications ?? true,
+              emailUpdates: data.user.preferences?.email_updates ?? true,
+              darkMode: data.user.preferences?.dark_mode ?? false,
+            }
+          }
+        });
+        
+        ui.toast("success", `Welcome back, ${data.user.name || data.user.username}!`, 4000);
+        router.push('/dashboard');
+        
+      } else {
+        // If API fails, try demo authentication for development
+        const demoUsers = [
+          {
+            email: "demo@fiscalai.com",
+            password: "demopassword", 
+            id: "demo-1",
+            name: "Demo User",
+            role: "user" as const
+          },
+          {
+            email: "admin@fiscalai.com",
+            password: "adminpassword",
+            id: "admin-1",
+            name: "Admin User", 
+            role: "admin" as const
+          }
+        ];
+        
+        const demoUser = demoUsers.find(u => u.email === email && u.password === password);
+        
+        if (demoUser) {
+          // Demo login success
+          auth.login({
+            token: `demo_token_${demoUser.id}_${Date.now()}`,
+            refreshToken: `demo_refresh_${demoUser.id}_${Date.now()}`,
+            user: {
+              id: demoUser.id,
+              name: demoUser.name,
+              email: demoUser.email,
+              role: demoUser.role,
+              avatarUrl: null,
+              createdAt: new Date(),
+              lastLoginAt: new Date(),
+              preferences: {
+                notifications: true,
+                emailUpdates: true,
+                darkMode: false,
+              }
+            }
+          });
+          
+          ui.toast("success", `Welcome, ${demoUser.name}! (Demo Mode)`, 4000);
+          router.push('/dashboard');
+        } else {
+          // Both API and demo login failed
+          const apiData = await res.json().catch(() => ({}));
+          const errorMessage = apiData?.detail || apiData?.message || "Invalid email or password";
+          
+          ui.toast("error", errorMessage, 5000);
+          ui.addError(errorMessage, "login");
+          auth.incrementLoginAttempts();
+        }
       }
-      // Store tokens (access/refresh) in localStorage or cookie as needed
-      localStorage.setItem('accessToken', data.access);
-      localStorage.setItem('refreshToken', data.refresh);
-      window.location.href = '/dashboard';
     } catch (error) {
-      alert("Network error. Please try again.");
-      console.error('Error signing in:', error);
+      const errorMessage = error instanceof Error ? error.message : "Network error. Please try again.";
+      ui.toast("error", errorMessage, 5000);
+      ui.addError(errorMessage, "login");
+      auth.incrementLoginAttempts();
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
+      ui.endLoading();
+      auth.setAuthLoading(false);
     }
   };
 
@@ -162,6 +249,13 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             {isLoading && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
             Sign in
           </Button>
+          
+          {/* Login attempts display */}
+          {auth.loginAttempts > 0 && (
+            <div className="text-sm text-orange-600 flex items-center justify-center mt-2">
+              <span>Login attempts: {auth.loginAttempts}</span>
+            </div>
+          )}
         </div>
       </form>
     </div>
