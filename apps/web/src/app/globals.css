@@ -147,6 +147,12 @@
     --type-deposited-text: #166534;
     --type-withdrawal-bg: #fed7aa;
     --type-withdrawal-text: #ea580c;
+
+    /* Settings page specific colors */
+    --settings-bg: #f2f3f4;
+    --settings-menu-bg: #e7e7e7;
+    --toggle-on: #150578;
+    --toggle-off: #e5e7eb;
   }
 
   .dark {
@@ -198,5 +204,34 @@
 
   .card-shadow {
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  /* Custom utilities for settings design */
+  @utility settings-layout {
+    display: grid;
+    grid-template-columns: 275px 1fr 1fr;
+    gap: 0;
+    min-height: 100vh;
+    background-color: var(--settings-bg);
+  }
+
+  @utility settings-card {
+    background-color: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  @utility brand-text-primary {
+    color: var(--brand-primary);
+    font-weight: 700;
+  }
+
+  @utility brand-text-orange {
+    color: var(--brand-orange);
+  }
+
+  @utility settings-menu-bg {
+    background-color: var(--settings-menu-bg);
   }
 }

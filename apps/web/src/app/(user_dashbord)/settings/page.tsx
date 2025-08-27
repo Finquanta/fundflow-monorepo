@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import SideNav from '../components/SideNav';
 import SettingsMenu from '../components/settings/SettingsMenu';
 import NotificationSettings from '../components/settings/NotificationSettings';
 
@@ -12,24 +13,49 @@ export default function SettingsPage() {
       case 'notification-preference':
         return <NotificationSettings />;
       case 'access-permission':
-        return <div className="p-6">Access and Permission settings coming soon...</div>;
+        return (
+          <div className="bg-white p-6 min-h-screen">
+            <h2 className="text-2xl font-bold text-black mb-4">Access and Permission</h2>
+            <p className="text-sm font-medium text-black">Access and Permission settings coming soon...</p>
+          </div>
+        );
       case 'languages':
-        return <div className="p-6">Language settings coming soon...</div>;
+        return (
+          <div className="bg-white p-6 min-h-screen">
+            <h2 className="text-2xl font-bold text-black mb-4">Languages Settings</h2>
+            <p className="text-sm font-medium text-black">Language settings coming soon...</p>
+          </div>
+        );
       case 'data-privacy':
-        return <div className="p-6">Data and Privacy settings coming soon...</div>;
+        return (
+          <div className="bg-white p-6 min-h-screen">
+            <h2 className="text-2xl font-bold text-black mb-4">Data and Privacy</h2>
+            <p className="text-sm font-medium text-black">Data and Privacy settings coming soon...</p>
+          </div>
+        );
       case 'backup-recovery':
-        return <div className="p-6">Backup and Recovery options coming soon...</div>;
+        return (
+          <div className="bg-white p-6 min-h-screen">
+            <h2 className="text-2xl font-bold text-black mb-4">Backup and Recovery</h2>
+            <p className="text-sm font-medium text-black">Backup and Recovery options coming soon...</p>
+          </div>
+        );
       case 'help-support':
-        return <div className="p-6">Help and Support coming soon...</div>;
+        return (
+          <div className="bg-white p-6 min-h-screen">
+            <h2 className="text-2xl font-bold text-black mb-4">Help and Support</h2>
+            <p className="text-sm font-medium text-black">Help and Support coming soon...</p>
+          </div>
+        );
       default:
         return <NotificationSettings />;
     }
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {/* Left Column - Settings Menu */}
-      <div className="md:col-span-1">
+    <div className="grid grid-cols-[1fr_1fr] bg-[#f2f3f4] min-h-screen">      
+      {/* Middle Column - Settings Menu */}
+      <div>
         <SettingsMenu 
           activeSection={activeSection} 
           onSectionChange={setActiveSection} 
@@ -37,9 +63,9 @@ export default function SettingsPage() {
       </div>
       
       {/* Right Column - Settings Content */}
-      <div className="md:col-span-2">
+      <div>
         {renderSettingsContent()}
       </div>
     </div>
   );
-} 
+}

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Search, ChevronRight } from 'lucide-react';
+import SearchIcon from '@/components/icons/SearchIcon';
+import ChevronRightIcon from '@/components/icons/ChevronRightIcon';
 
 interface SettingsMenuProps {
   activeSection: string;
@@ -18,36 +19,47 @@ const settingsItems = [
 
 export default function SettingsMenu({ activeSection, onSectionChange }: SettingsMenuProps) {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-      <h2 className="text-xl font-semibold text-gray-900 mb-6">Settings</h2>
+    <div className="bg-[#e7e7e7] p-6 min-h-screen">
+      <h2 className="text-2xl font-medium text-black mb-6">Settings</h2>
       
       {/* Search */}
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-        <input
-          type="text"
-          placeholder="search"
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
+      <div className="relative mb-8">
+        <div className="relative border border-black rounded-lg">
+          <input
+            type="text"
+            placeholder="search"
+            className="w-full pl-4 pr-10 py-2 bg-transparent text-sm font-medium text-black placeholder-black focus:outline-none"
+          />
+          <SearchIcon 
+            width={18} 
+            height={18} 
+            color="#000000" 
+            className="absolute right-3 top-1/2 transform -translate-y-1/2" 
+          />
+        </div>
       </div>
 
       {/* Settings Menu Items */}
-      <nav className="space-y-1">
+      <nav className="space-y-8">
         {settingsItems.map((item) => (
           <button
             key={item.id}
             onClick={() => onSectionChange(item.id)}
-            className={`w-full flex items-center justify-between px-3 py-3 text-left text-sm font-medium rounded-lg transition-colors ${
+            className={`w-full flex items-center justify-between text-left text-sm font-medium transition-colors ${
               activeSection === item.id
-                ? 'bg-gray-200 text-gray-900'
-                : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                ? 'text-white bg-[#150578] px-3 py-2 rounded'
+                : 'text-black hover:text-gray-700'
             }`}
           >
             {item.label}
-            <ChevronRight className="h-4 w-4 text-gray-400" />
+            <ChevronRightIcon 
+              width={8} 
+              height={14} 
+              color={activeSection === item.id ? '#ffffff' : '#101010'} 
+            />
           </button>
         ))}
       </nav>
     </div>
   );
-} 
+}
